@@ -1,0 +1,25 @@
+html.obs-overlay,
+html.obs-overlay body,
+html.obs-overlay #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  overflow: hidden !important;
+  user-select: none;
+}
+
+/* Fills 100% of the OBS Browser Source bounding box (recommended: 1080 x 380) */
+.obs-overlay-root {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
