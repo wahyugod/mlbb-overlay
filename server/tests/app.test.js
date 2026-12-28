@@ -284,6 +284,7 @@ describe('Express API End-to-End Flow', () => {
         showCard: false,
         bgColor: '#1a103d',
         bgColorSecondary: '#3b0764',
+        borderColor: '#a855f7',
         customText: 'ROAD TO IMMORTAL',
         customTextFont: 'Orbitron',
         customTextColor: '#fbbf24',
@@ -304,6 +305,7 @@ describe('Express API End-to-End Flow', () => {
     assert.equal(patchRes.body.data.showCard, false);
     assert.equal(patchRes.body.data.bgColor, '#1a103d');
     assert.equal(patchRes.body.data.bgColorSecondary, '#3b0764');
+    assert.equal(patchRes.body.data.borderColor, '#a855f7');
     assert.equal(patchRes.body.data.customText, 'ROAD TO IMMORTAL');
     assert.equal(patchRes.body.data.customTextFont, 'Orbitron');
     assert.equal(patchRes.body.data.customTextColor, '#fbbf24');

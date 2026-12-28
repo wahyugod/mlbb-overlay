@@ -47,8 +47,18 @@ function ensureOverlaySettings(accountId) {
       `INSERT INTO overlay_settings (
         account_id, slug, theme, layout, refresh_interval,
         show_avatar, show_username, show_level, show_user_id,
-        show_current_rank, show_highest_rank, show_updated_at, show_connection_status
-      ) VALUES (?, ?, 'dark', 'compact', 60, 1, 1, 1, 1, 1, 1, 1, 1)`
+        show_current_rank, show_highest_rank, show_updated_at, show_connection_status,
+        content_scale, card_padding, element_gap, content_align,
+        show_card, bg_color, bg_color_secondary, border_color,
+        custom_text, custom_text_font, custom_text_color, custom_text_size, custom_text_position
+      ) VALUES (
+        ?, ?, 'gradient', 'compact', 60,
+        0, 0, 0, 0,
+        1, 0, 0, 0,
+        200, 34, 22, 'between',
+        1, '#051b16', '#064e3b', 'none',
+        'W=10 L=100', 'Rajdhani', '#fbbf24', 70, 'bottom-left'
+      )`
     ).run(accountId, slug);
     settings = db.prepare('SELECT * FROM overlay_settings WHERE account_id = ?').get(accountId);
   }

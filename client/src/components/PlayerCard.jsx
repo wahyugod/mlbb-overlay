@@ -31,28 +31,29 @@ export function PlayerCard({
   isOverlay = false,
 }) {
   const {
-    theme = 'dark',
+    theme = 'gradient',
     layout = 'compact',
-    showAvatar = true,
-    showUsername = true,
-    showLevel = true,
-    showUserId = true,
+    showAvatar = false,
+    showUsername = false,
+    showLevel = false,
+    showUserId = false,
     showCurrentRank = true,
-    showHighestRank = true,
-    showUpdatedAt = true,
-    showConnectionStatus = true,
-    contentScale = 135,
-    cardPadding = 28,
-    elementGap = 20,
+    showHighestRank = false,
+    showUpdatedAt = false,
+    showConnectionStatus = false,
+    contentScale = 200,
+    cardPadding = 34,
+    elementGap = 22,
     contentAlign = 'between',
     showCard = true,
-    bgColor = '#0d1117',
-    bgColorSecondary = '#1e1b4b',
-    customText = '',
+    bgColor = '#051b16',
+    bgColorSecondary = '#064e3b',
+    borderColor = 'none',
+    customText = 'W=10 L=100',
     customTextFont = 'Rajdhani',
-    customTextColor = '#f8fafc',
-    customTextSize = 28,
-    customTextPosition = 'top-center',
+    customTextColor = '#fbbf24',
+    customTextSize = 70,
+    customTextPosition = 'bottom-left',
   } = settings;
 
   const trimmedCustomText = String(customText || '').trim();
@@ -208,6 +209,7 @@ export function PlayerCard({
                 theme={theme}
                 bgColor={bgColor}
                 bgColorSecondary={bgColorSecondary}
+                borderColor={borderColor}
                 customTextConfig={customTextProps}
               />
             )}
@@ -224,6 +226,7 @@ export function PlayerCard({
                 theme={theme}
                 bgColor={bgColor}
                 bgColorSecondary={bgColorSecondary}
+                borderColor={borderColor}
                 customTextConfig={!showCurrentRank ? customTextProps : null}
               />
             )}

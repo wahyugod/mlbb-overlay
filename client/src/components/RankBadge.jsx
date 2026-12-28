@@ -130,14 +130,15 @@ export function RankBadge({
   rank,
   emphasized = false,
   isOverlay = false,
-  scale = 1.35,
+  scale = 2,
   align = 'between',
-  gap = 20,
-  padding = 28,
+  gap = 22,
+  padding = 34,
   showCard = true,
-  theme = 'dark',
-  bgColor = '#0d1117',
-  bgColorSecondary = '#1e1b4b',
+  theme = 'gradient',
+  bgColor = '#051b16',
+  bgColorSecondary = '#064e3b',
+  borderColor = 'none',
   customTextConfig = null,
 }) {
   const category = rank?.category || 'Unknown';
@@ -161,6 +162,12 @@ export function RankBadge({
 
   const justifyClass = ALIGN_JUSTIFY[align] || ALIGN_JUSTIFY.between;
   const bgStyle = getBadgeBackgroundStyle({ showCard, theme, bgColor, bgColorSecondary });
+
+  const isCustomBorder =
+    showCard && typeof borderColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(borderColor);
+  const isNoBorder = !showCard || borderColor === 'none';
+  const borderClass = isNoBorder ? 'border-0' : isCustomBorder ? 'border-2' : `border-2 ${style.border}`;
+  const borderInlineStyle = isCustomBorder ? { borderColor } : undefined;
 
   const hasCustomText = Boolean(customTextConfig && customTextConfig.text);
   const isCustomTextTop = hasCustomText && String(customTextConfig.position || 'top-center').startsWith('top-');
@@ -211,11 +218,12 @@ export function RankBadge({
       <div
         className={`rounded-[24px] flex items-center min-w-0 h-full w-full ${justifyClass} ${
           showCard
-            ? `border-2 ${style.border} ${theme === 'transparent' ? 'backdrop-blur-sm' : ''} shadow-xl shadow-black/40`
+            ? `${borderClass} ${theme === 'transparent' ? 'backdrop-blur-sm' : ''} shadow-xl shadow-black/40`
             : 'border-0 bg-transparent drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]'
         }`}
         style={{
           ...bgStyle,
+          ...borderInlineStyle,
           padding: showCard
             ? `${padding}px ${Math.round(padding * 1.2)}px`
             : `${Math.round(padding * 0.4)}px`,
@@ -315,9 +323,9 @@ export function RankBadge({
   return (
     <div
       className={`rounded-lg px-2.5 py-1.5 flex items-center gap-2 min-w-0 ${justifyClass} ${
-        showCard ? `border ${style.border}` : 'border-0 bg-transparent'
+        isNoBorder ? 'border-0' : isCustomBorder ? 'border' : `border ${style.border}`
       }`}
-      style={bgStyle}
+      style={{ ...bgStyle, ...borderInlineStyle }}
     >
       <div className="flex items-center gap-2 min-w-0">
         {rankIconSrc && !rankIconFailed ? (

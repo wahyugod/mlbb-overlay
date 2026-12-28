@@ -25,29 +25,30 @@ import LoadingState from '../components/LoadingState';
 
 const DEFAULT_SETTINGS = {
   slug: '',
-  theme: 'dark',
+  theme: 'gradient',
   layout: 'compact',
   refreshInterval: 60,
-  showAvatar: true,
-  showUsername: true,
-  showLevel: true,
-  showUserId: true,
+  showAvatar: false,
+  showUsername: false,
+  showLevel: false,
+  showUserId: false,
   showCurrentRank: true,
-  showHighestRank: true,
-  showUpdatedAt: true,
-  showConnectionStatus: true,
-  contentScale: 135,
-  cardPadding: 28,
-  elementGap: 20,
+  showHighestRank: false,
+  showUpdatedAt: false,
+  showConnectionStatus: false,
+  contentScale: 200,
+  cardPadding: 34,
+  elementGap: 22,
   contentAlign: 'between',
   showCard: true,
-  bgColor: '#0d1117',
-  bgColorSecondary: '#1e1b4b',
-  customText: '',
+  bgColor: '#051b16',
+  bgColorSecondary: '#064e3b',
+  borderColor: 'none',
+  customText: 'W=10 L=100',
   customTextFont: 'Rajdhani',
-  customTextColor: '#f8fafc',
-  customTextSize: 28,
-  customTextPosition: 'top-center',
+  customTextColor: '#fbbf24',
+  customTextSize: 70,
+  customTextPosition: 'bottom-left',
 };
 
 const FONT_OPTIONS = [
@@ -206,6 +207,7 @@ export function Dashboard({ onLogout }) {
         showCard: settings.showCard,
         bgColor: settings.bgColor,
         bgColorSecondary: settings.bgColorSecondary,
+        borderColor: settings.borderColor,
         customText: settings.customText,
         customTextFont: settings.customTextFont,
         customTextColor: settings.customTextColor,
@@ -604,6 +606,81 @@ export function Dashboard({ onLogout }) {
                         </div>
                       </div>
                     )}
+                  </div>
+
+                  {/* Outline / Border Color */}
+                  <div className="pt-1 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] text-slate-400">Outline / Border Color</label>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSettings((prev) => ({ ...prev, borderColor: 'auto' }))
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
+                            settings.borderColor === 'auto'
+                              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
+                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          Auto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSettings((prev) => ({ ...prev, borderColor: 'none' }))
+                          }
+                          className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
+                            settings.borderColor === 'none'
+                              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
+                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          None
+                        </button>
+                        {TEXT_COLOR_PRESETS.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() =>
+                              setSettings((prev) => ({ ...prev, borderColor: hex }))
+                            }
+                            className={`w-3.5 h-3.5 rounded-full border hover:scale-110 transition-transform ${
+                              settings.borderColor === hex
+                                ? 'border-white ring-1 ring-sky-400'
+                                : 'border-slate-600'
+                            }`}
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
+                      <input
+                        type="color"
+                        value={
+                          /^#[0-9a-fA-F]{6}$/.test(settings.borderColor)
+                            ? settings.borderColor
+                            : '#a855f7'
+                        }
+                        onChange={(e) =>
+                          setSettings((prev) => ({ ...prev, borderColor: e.target.value }))
+                        }
+                        className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] text-slate-500 leading-none">Outline</div>
+                        <div className="text-xs font-mono text-slate-200 uppercase">
+                          {settings.borderColor === 'auto'
+                            ? 'AUTO (BY RANK)'
+                            : settings.borderColor === 'none'
+                              ? 'NONE'
+                              : settings.borderColor}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

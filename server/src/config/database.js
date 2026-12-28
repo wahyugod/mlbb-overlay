@@ -56,29 +56,30 @@ function initDatabase(customPath) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       account_id INTEGER NOT NULL UNIQUE,
       slug TEXT NOT NULL UNIQUE,
-      theme TEXT NOT NULL DEFAULT 'dark',
+      theme TEXT NOT NULL DEFAULT 'gradient',
       layout TEXT NOT NULL DEFAULT 'compact',
       refresh_interval INTEGER NOT NULL DEFAULT 60,
-      show_avatar BOOLEAN NOT NULL DEFAULT 1,
-      show_username BOOLEAN NOT NULL DEFAULT 1,
-      show_level BOOLEAN NOT NULL DEFAULT 1,
-      show_user_id BOOLEAN NOT NULL DEFAULT 1,
+      show_avatar BOOLEAN NOT NULL DEFAULT 0,
+      show_username BOOLEAN NOT NULL DEFAULT 0,
+      show_level BOOLEAN NOT NULL DEFAULT 0,
+      show_user_id BOOLEAN NOT NULL DEFAULT 0,
       show_current_rank BOOLEAN NOT NULL DEFAULT 1,
-      show_highest_rank BOOLEAN NOT NULL DEFAULT 1,
-      show_updated_at BOOLEAN NOT NULL DEFAULT 1,
-      show_connection_status BOOLEAN NOT NULL DEFAULT 1,
-      content_scale INTEGER NOT NULL DEFAULT 135,
-      card_padding INTEGER NOT NULL DEFAULT 28,
-      element_gap INTEGER NOT NULL DEFAULT 20,
+      show_highest_rank BOOLEAN NOT NULL DEFAULT 0,
+      show_updated_at BOOLEAN NOT NULL DEFAULT 0,
+      show_connection_status BOOLEAN NOT NULL DEFAULT 0,
+      content_scale INTEGER NOT NULL DEFAULT 200,
+      card_padding INTEGER NOT NULL DEFAULT 34,
+      element_gap INTEGER NOT NULL DEFAULT 22,
       content_align TEXT NOT NULL DEFAULT 'between',
       show_card BOOLEAN NOT NULL DEFAULT 1,
-      bg_color TEXT NOT NULL DEFAULT '#0d1117',
-      bg_color_secondary TEXT NOT NULL DEFAULT '#1e1b4b',
-      custom_text TEXT NOT NULL DEFAULT '',
+      bg_color TEXT NOT NULL DEFAULT '#051b16',
+      bg_color_secondary TEXT NOT NULL DEFAULT '#064e3b',
+      border_color TEXT NOT NULL DEFAULT 'none',
+      custom_text TEXT NOT NULL DEFAULT 'W=10 L=100',
       custom_text_font TEXT NOT NULL DEFAULT 'Rajdhani',
-      custom_text_color TEXT NOT NULL DEFAULT '#f8fafc',
-      custom_text_size INTEGER NOT NULL DEFAULT 28,
-      custom_text_position TEXT NOT NULL DEFAULT 'top-center',
+      custom_text_color TEXT NOT NULL DEFAULT '#fbbf24',
+      custom_text_size INTEGER NOT NULL DEFAULT 70,
+      custom_text_position TEXT NOT NULL DEFAULT 'bottom-left',
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
@@ -148,6 +149,9 @@ function initDatabase(customPath) {
     db.exec(
       "ALTER TABLE overlay_settings ADD COLUMN custom_text_position TEXT NOT NULL DEFAULT 'top-center'"
     );
+  }
+  if (!columnNames.has('border_color')) {
+    db.exec("ALTER TABLE overlay_settings ADD COLUMN border_color TEXT NOT NULL DEFAULT 'auto'");
   }
 
   dbInstance = db;
