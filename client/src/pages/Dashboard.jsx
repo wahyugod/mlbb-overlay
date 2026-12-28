@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import usePlayerData from '../hooks/usePlayerData';
+import useUiStyle from '../hooks/useUiStyle';
+import UiStyleSwitcher from '../components/UiStyleSwitcher';
 import PlayerCard from '../components/PlayerCard';
 import ConnectionStatus from '../components/ConnectionStatus';
 import LoadingState from '../components/LoadingState';
@@ -97,6 +99,7 @@ const ALIGN_OPTIONS = [
 
 export function Dashboard({ onLogout }) {
   const navigate = useNavigate();
+  const { uiStyle, setUiStyle } = useUiStyle();
 
   const {
     data: profile,
@@ -115,11 +118,26 @@ export function Dashboard({ onLogout }) {
   const [copied, setCopied] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Live 1:1 OBS preview box dimensions
   const [previewWidth, setPreviewWidth] = useState(1080);
   const [previewHeight, setPreviewHeight] = useState(380);
+  const [previewBg, setPreviewBg] = useState(() => {
+    try {
+      return localStorage.getItem('mlbb_preview_bg') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const previewContainerRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(560);
+
+  const handlePreviewBgChange = (mode) => {
+    setPreviewBg(mode);
+    try {
+      localStorage.setItem('mlbb_preview_bg', mode);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const el = previewContainerRef.current;
@@ -274,26 +292,28 @@ export function Dashboard({ onLogout }) {
   const scaledHeight = Math.round(previewHeight * previewScale);
 
   return (
-    <div className="app-shell text-slate-100">
+    <div className="app-shell" data-ui-style={uiStyle}>
       {/* Top Navbar */}
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="ui-header sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="font-display font-bold text-xl text-white tracking-wide">
+            <h1 className="font-display font-bold text-xl ui-title tracking-wide">
               MLBB OBS Rank Overlay
             </h1>
             <ConnectionStatus status={connectionStatus} />
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <UiStyleSwitcher value={uiStyle} onChange={setUiStyle} />
+
             <button
               type="button"
               onClick={refresh}
               disabled={refreshing || profileLoading}
-              className="rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 px-3.5 py-2 text-xs font-semibold text-slate-100 flex items-center gap-2 disabled:opacity-50 transition-colors"
+              className="ui-btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-2 disabled:opacity-50 transition-colors"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-sky-400' : ''}`}
+                className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin ui-accent-icon' : ''}`}
               />
               {refreshing ? 'Refreshing...' : 'Refresh Profile'}
             </button>
@@ -302,7 +322,7 @@ export function Dashboard({ onLogout }) {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/60 px-3.5 py-2 text-xs font-semibold text-rose-200 flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+              className="ui-btn-danger px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               Logout
@@ -316,13 +336,36 @@ export function Dashboard({ onLogout }) {
         {/* Left Column: Live 1:1 OBS Preview & OBS URL */}
         <div className="lg:col-span-7 space-y-6">
           {/* Live Overlay Preview */}
-          <section className="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-5">
+          <section className="ui-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
-                <Monitor className="w-4 h-4 text-sky-400" />
-                <h2 className="font-semibold text-sm text-white">Live OBS Preview (1:1 Scale)</h2>
+                <Monitor className="w-4 h-4 ui-accent-icon" />
+                <h2 className="font-semibold text-sm ui-title">Live OBS Preview (1:1 Scale)</h2>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
+                <div className="inline-flex items-center gap-1 mr-1">
+                  <button
+                    type="button"
+                    onClick={() => handlePreviewBgChange('dark')}
+                    className={`px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      previewBg === 'dark' ? 'ui-chip-active' : 'ui-chip'
+                    }`}
+                    title="Dark transparent checkerboard"
+                  >
+                    BG Hitam
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePreviewBgChange('light')}
+                    className={`px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      previewBg === 'light' ? 'ui-chip-active' : 'ui-chip'
+                    }`}
+                    title="White transparent checkerboard"
+                  >
+                    BG Putih
+                  </button>
+                </div>
+
                 {PREVIEW_PRESETS.map((preset) => {
                   const active =
                     previewWidth === preset.width && previewHeight === preset.height;
@@ -334,10 +377,8 @@ export function Dashboard({ onLogout }) {
                         setPreviewWidth(preset.width);
                         setPreviewHeight(preset.height);
                       }}
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono border transition-colors ${
-                        active
-                          ? 'bg-sky-500/20 border-sky-500/60 text-sky-300'
-                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      className={`px-2 py-0.5 text-[10px] font-mono transition-colors ${
+                        active ? 'ui-chip-active' : 'ui-chip'
                       }`}
                     >
                       {preset.label}
@@ -348,7 +389,7 @@ export function Dashboard({ onLogout }) {
             </div>
 
             {profileError && (
-              <div className="mb-4 rounded-xl bg-amber-950/40 border border-amber-800/60 px-3.5 py-2.5 flex items-center gap-2 text-xs text-amber-200">
+              <div className="mb-4 rounded-xl bg-amber-950/60 border border-amber-700/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-amber-100">
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
                 <span>{profileError}</span>
               </div>
@@ -356,14 +397,26 @@ export function Dashboard({ onLogout }) {
 
             <div
               ref={previewContainerRef}
-              className="rounded-xl border border-dashed border-slate-700/80 p-3 flex items-center justify-center overflow-hidden"
-              style={{
-                backgroundImage:
-                  'linear-gradient(45deg, #111827 25%, transparent 25%), linear-gradient(-45deg, #111827 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111827 75%), linear-gradient(-45deg, transparent 75%, #111827 75%)',
-                backgroundSize: '16px 16px',
-                backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
-                backgroundColor: '#0b1120',
-              }}
+              className={`obs-preview-stage rounded-xl border border-dashed p-3 flex items-center justify-center overflow-hidden ${
+                previewBg === 'light' ? 'border-slate-400/80' : 'border-slate-700/80'
+              }`}
+              style={
+                previewBg === 'light'
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)',
+                      backgroundSize: '16px 16px',
+                      backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                      backgroundColor: '#ffffff',
+                    }
+                  : {
+                      backgroundImage:
+                        'linear-gradient(45deg, #111827 25%, transparent 25%), linear-gradient(-45deg, #111827 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111827 75%), linear-gradient(-45deg, transparent 75%, #111827 75%)',
+                      backgroundSize: '16px 16px',
+                      backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                      backgroundColor: '#0b1120',
+                    }
+              }
             >
               {profileLoading && !profile ? (
                 <LoadingState message="Fetching MLBB profile..." compact />
@@ -395,10 +448,10 @@ export function Dashboard({ onLogout }) {
               )}
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="mt-3 flex items-center justify-between text-[11px] ui-muted">
               <span>
                 Preview OBS Box:{' '}
-                <strong className="font-mono text-slate-200">
+                <strong className="font-mono ui-title">
                   {previewWidth} × {previewHeight} px
                 </strong>
               </span>
@@ -407,14 +460,14 @@ export function Dashboard({ onLogout }) {
           </section>
 
           {/* OBS Browser Source URL */}
-          <section className="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-5 space-y-4">
+          <section className="ui-card p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-sm text-white">OBS Browser Source URL</h2>
+              <h2 className="font-semibold text-sm ui-title">OBS Browser Source URL</h2>
               <button
                 type="button"
                 onClick={handleRegenerateSlug}
                 disabled={savingSettings || settingsLoading}
-                className="text-xs text-slate-400 hover:text-sky-300 flex items-center gap-1 transition-colors"
+                className="text-xs ui-muted hover:opacity-80 flex items-center gap-1 transition-opacity"
                 title="Generate a new random secret URL"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -427,14 +480,14 @@ export function Dashboard({ onLogout }) {
                 type="text"
                 readOnly
                 value={overlayUrl || 'Loading...'}
-                className="flex-1 rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs font-mono text-sky-300 focus:outline-none"
+                className="ui-input flex-1 px-3 py-2 text-xs font-mono"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleCopyUrl}
                   disabled={!overlayUrl}
-                  className="rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-2 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  className="ui-btn-primary font-semibold text-xs px-3.5 py-2 flex items-center gap-1.5 transition-colors disabled:opacity-50"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy URL'}
@@ -444,7 +497,7 @@ export function Dashboard({ onLogout }) {
                     href={overlayUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs px-3 py-2 flex items-center gap-1.5 transition-colors"
+                    className="ui-btn-secondary font-medium text-xs px-3 py-2 flex items-center gap-1.5 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Open
@@ -453,23 +506,22 @@ export function Dashboard({ onLogout }) {
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3.5 text-xs text-slate-400 space-y-1.5">
-              <p className="font-semibold text-slate-200">Recommended OBS Browser Source Settings</p>
+            <div className="ui-subcard p-3.5 text-xs ui-muted space-y-1.5">
+              <p className="font-semibold ui-title">Recommended OBS Browser Source Settings</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                 <div>
-                  <span className="text-slate-500">Width:</span>{' '}
-                  <span className="text-slate-200 font-mono">{previewWidth}</span>
+                  <span>Width:</span>{' '}
+                  <span className="ui-title font-mono font-semibold">{previewWidth}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Height:</span>{' '}
-                  <span className="text-slate-200 font-mono">{previewHeight}</span>
+                  <span>Height:</span>{' '}
+                  <span className="ui-title font-mono font-semibold">{previewHeight}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500">FPS:</span>{' '}
-                  <span className="text-slate-200 font-mono">30</span>
+                  <span>FPS:</span> <span className="ui-title font-mono font-semibold">30</span>
                 </div>
               </div>
-              <p className="text-[11px] text-slate-500 pt-1">
+              <p className="text-[11px] pt-1">
                 Treat this URL as a secret link. The overlay runs independently and updates every{' '}
                 {settings.refreshInterval}s even when this dashboard is closed.
               </p>
@@ -478,10 +530,10 @@ export function Dashboard({ onLogout }) {
         </div>
 
         {/* Right Column: Overlay Configuration */}
-        <section className="lg:col-span-5 rounded-2xl bg-slate-950/80 border border-slate-800/90 p-5 h-fit">
+        <section className="ui-card lg:col-span-5 p-5 h-fit">
           <div className="flex items-center gap-2 mb-4">
-            <Sliders className="w-4 h-4 text-sky-400" />
-            <h2 className="font-semibold text-sm text-white">Overlay Configuration</h2>
+            <Sliders className="w-4 h-4 ui-accent-icon" />
+            <h2 className="font-semibold text-sm ui-title">Overlay Configuration</h2>
           </div>
 
           {settingsLoading ? (
@@ -489,13 +541,13 @@ export function Dashboard({ onLogout }) {
           ) : (
             <form onSubmit={handleSaveSettings} className="space-y-4">
               {settingsError && (
-                <div className="rounded-lg bg-rose-950/50 border border-rose-800/70 px-3 py-2 text-xs text-rose-200">
+                <div className="rounded-lg bg-rose-950/70 border border-rose-700 px-3 py-2 text-xs text-rose-100">
                   {settingsError}
                 </div>
               )}
 
               {saveMessage && (
-                <div className="rounded-lg bg-emerald-950/40 border border-emerald-800/70 px-3 py-2 text-xs text-emerald-200">
+                <div className="rounded-lg bg-emerald-950/70 border border-emerald-700 px-3 py-2 text-xs text-emerald-100">
                   {saveMessage}
                 </div>
               )}
@@ -503,11 +555,11 @@ export function Dashboard({ onLogout }) {
               {/* Theme & Layout */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Theme</label>
+                  <label className="block text-xs font-medium ui-label mb-1.5">Theme</label>
                   <select
                     value={settings.theme}
                     onChange={(e) => setSettings((prev) => ({ ...prev, theme: e.target.value }))}
-                    className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                    className="ui-input w-full px-3 py-2 text-xs"
                   >
                     <option value="dark">Dark (Default)</option>
                     <option value="midnight">Midnight Blue</option>
@@ -518,11 +570,11 @@ export function Dashboard({ onLogout }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Layout</label>
+                  <label className="block text-xs font-medium ui-label mb-1.5">Layout</label>
                   <select
                     value={settings.layout}
                     onChange={(e) => setSettings((prev) => ({ ...prev, layout: e.target.value }))}
-                    className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                    className="ui-input w-full px-3 py-2 text-xs"
                   >
                     <option value="compact">Grid (2 Columns)</option>
                     <option value="stacked">Stacked (Vertical)</option>
@@ -533,9 +585,9 @@ export function Dashboard({ onLogout }) {
 
               {/* Background Color */}
               {settings.showCard && (
-                <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+                <div className="pt-2 border-t ui-divider space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-slate-300">Background Color</label>
+                    <label className="text-xs font-medium ui-label">Background Color</label>
                     <div className="flex items-center gap-1.5">
                       {BG_COLOR_PRESETS.map((preset) => (
                         <button
@@ -566,7 +618,7 @@ export function Dashboard({ onLogout }) {
                       settings.theme === 'gradient' ? 'grid-cols-2' : 'grid-cols-1'
                     }`}
                   >
-                    <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
+                    <div className="ui-input flex items-center gap-2 px-2.5 py-1.5">
                       <input
                         type="color"
                         value={settings.bgColor}
@@ -576,17 +628,15 @@ export function Dashboard({ onLogout }) {
                         className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] text-slate-500 leading-none">
+                        <div className="text-[10px] ui-muted leading-none">
                           {settings.theme === 'gradient' ? 'Color 1' : 'Background'}
                         </div>
-                        <div className="text-xs font-mono text-slate-200 uppercase">
-                          {settings.bgColor}
-                        </div>
+                        <div className="text-xs font-mono uppercase">{settings.bgColor}</div>
                       </div>
                     </div>
 
                     {settings.theme === 'gradient' && (
-                      <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
+                      <div className="ui-input flex items-center gap-2 px-2.5 py-1.5">
                         <input
                           type="color"
                           value={settings.bgColorSecondary}
@@ -599,8 +649,8 @@ export function Dashboard({ onLogout }) {
                           className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] text-slate-500 leading-none">Color 2</div>
-                          <div className="text-xs font-mono text-slate-200 uppercase">
+                          <div className="text-[10px] ui-muted leading-none">Color 2</div>
+                          <div className="text-xs font-mono uppercase">
                             {settings.bgColorSecondary}
                           </div>
                         </div>
@@ -611,17 +661,15 @@ export function Dashboard({ onLogout }) {
                   {/* Outline / Border Color */}
                   <div className="pt-1 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] text-slate-400">Outline / Border Color</label>
+                      <label className="text-[11px] ui-muted">Outline / Border Color</label>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
                             setSettings((prev) => ({ ...prev, borderColor: 'auto' }))
                           }
-                          className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
-                            settings.borderColor === 'auto'
-                              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                          className={`px-1.5 py-0.5 text-[10px] transition-colors ${
+                            settings.borderColor === 'auto' ? 'ui-chip-active' : 'ui-chip'
                           }`}
                         >
                           Auto
@@ -631,10 +679,8 @@ export function Dashboard({ onLogout }) {
                           onClick={() =>
                             setSettings((prev) => ({ ...prev, borderColor: 'none' }))
                           }
-                          className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
-                            settings.borderColor === 'none'
-                              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                          className={`px-1.5 py-0.5 text-[10px] transition-colors ${
+                            settings.borderColor === 'none' ? 'ui-chip-active' : 'ui-chip'
                           }`}
                         >
                           None
@@ -657,7 +703,7 @@ export function Dashboard({ onLogout }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
+                    <div className="ui-input flex items-center gap-2 px-2.5 py-1.5">
                       <input
                         type="color"
                         value={
@@ -671,8 +717,8 @@ export function Dashboard({ onLogout }) {
                         className="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] text-slate-500 leading-none">Outline</div>
-                        <div className="text-xs font-mono text-slate-200 uppercase">
+                        <div className="text-[10px] ui-muted leading-none">Outline</div>
+                        <div className="text-xs font-mono uppercase">
                           {settings.borderColor === 'auto'
                             ? 'AUTO (BY RANK)'
                             : settings.borderColor === 'none'
@@ -686,8 +732,8 @@ export function Dashboard({ onLogout }) {
               )}
 
               {/* Custom Text */}
-              <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                <p className="text-xs font-medium text-slate-300">Custom Text</p>
+              <div className="pt-2 border-t ui-divider space-y-2.5">
+                <p className="text-xs font-medium ui-label">Custom Text</p>
 
                 <input
                   type="text"
@@ -697,18 +743,18 @@ export function Dashboard({ onLogout }) {
                   onChange={(e) =>
                     setSettings((prev) => ({ ...prev, customText: e.target.value }))
                   }
-                  className="w-full rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                  className="ui-input w-full px-3 py-2 text-xs"
                 />
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Font</label>
+                    <label className="block text-[11px] ui-muted mb-1">Font</label>
                     <select
                       value={settings.customTextFont}
                       onChange={(e) =>
                         setSettings((prev) => ({ ...prev, customTextFont: e.target.value }))
                       }
-                      className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                      className="ui-input w-full px-2.5 py-1.5 text-xs"
                     >
                       {FONT_OPTIONS.map((font) => (
                         <option key={font} value={font}>
@@ -720,7 +766,7 @@ export function Dashboard({ onLogout }) {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] text-slate-400">Text Color</label>
+                      <label className="text-[11px] ui-muted">Text Color</label>
                       <div className="flex items-center gap-1">
                         {TEXT_COLOR_PRESETS.map((hex) => (
                           <button
@@ -735,7 +781,7 @@ export function Dashboard({ onLogout }) {
                         ))}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2 py-1">
+                    <div className="ui-input flex items-center gap-2 px-2 py-1">
                       <input
                         type="color"
                         value={settings.customTextColor}
@@ -744,7 +790,7 @@ export function Dashboard({ onLogout }) {
                         }
                         className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
                       />
-                      <span className="text-xs font-mono text-slate-200 uppercase">
+                      <span className="text-xs font-mono uppercase">
                         {settings.customTextColor}
                       </span>
                     </div>
@@ -753,8 +799,8 @@ export function Dashboard({ onLogout }) {
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] text-slate-400">Font Size</label>
-                    <span className="text-xs font-mono text-sky-300">
+                    <label className="text-[11px] ui-muted">Font Size</label>
+                    <span className="text-xs font-mono ui-accent-text font-semibold">
                       {settings.customTextSize}px
                     </span>
                   </div>
@@ -770,12 +816,12 @@ export function Dashboard({ onLogout }) {
                         customTextSize: Number(e.target.value),
                       }))
                     }
-                    className="w-full accent-sky-400"
+                    className="ui-range w-full"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Text Position</label>
+                  <label className="block text-[11px] ui-muted mb-1">Text Position</label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {TEXT_POSITION_OPTIONS.map((pos) => {
                       const active = settings.customTextPosition === pos.value;
@@ -789,10 +835,8 @@ export function Dashboard({ onLogout }) {
                               customTextPosition: pos.value,
                             }))
                           }
-                          className={`rounded-lg border py-1.5 px-2 text-[11px] font-medium transition-colors ${
-                            active
-                              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                          className={`py-1.5 px-2 text-[11px] font-medium transition-colors ${
+                            active ? 'ui-chip-active' : 'ui-chip'
                           }`}
                         >
                           {pos.label}
@@ -804,8 +848,8 @@ export function Dashboard({ onLogout }) {
               </div>
 
               {/* Alignment */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <div className="pt-2 border-t ui-divider">
+                <label className="block text-xs font-medium ui-label mb-1.5">
                   Element Alignment
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -819,10 +863,8 @@ export function Dashboard({ onLogout }) {
                         onClick={() =>
                           setSettings((prev) => ({ ...prev, contentAlign: opt.value }))
                         }
-                        className={`rounded-lg border py-1.5 px-2 text-[11px] font-medium flex items-center justify-center gap-1 transition-colors ${
-                          active
-                            ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                        className={`py-1.5 px-2 text-[11px] font-medium flex items-center justify-center gap-1 transition-colors ${
+                          active ? 'ui-chip-active' : 'ui-chip'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -834,13 +876,15 @@ export function Dashboard({ onLogout }) {
               </div>
 
               {/* Size & Spacing Sliders */}
-              <div className="pt-2 border-t border-slate-800/80 space-y-3">
-                <p className="text-xs font-medium text-slate-300">Size & Spacing</p>
+              <div className="pt-2 border-t ui-divider space-y-3">
+                <p className="text-xs font-medium ui-label">Size & Spacing</p>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs text-slate-300">Element Size (Scale)</label>
-                    <span className="text-xs font-mono text-sky-300">{settings.contentScale}%</span>
+                    <label className="text-xs ui-muted">Element Size (Scale)</label>
+                    <span className="text-xs font-mono ui-accent-text font-semibold">
+                      {settings.contentScale}%
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -851,14 +895,16 @@ export function Dashboard({ onLogout }) {
                     onChange={(e) =>
                       setSettings((prev) => ({ ...prev, contentScale: Number(e.target.value) }))
                     }
-                    className="w-full accent-sky-400"
+                    className="ui-range w-full"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs text-slate-300">Card Padding</label>
-                    <span className="text-xs font-mono text-sky-300">{settings.cardPadding}px</span>
+                    <label className="text-xs ui-muted">Card Padding</label>
+                    <span className="text-xs font-mono ui-accent-text font-semibold">
+                      {settings.cardPadding}px
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -869,14 +915,16 @@ export function Dashboard({ onLogout }) {
                     onChange={(e) =>
                       setSettings((prev) => ({ ...prev, cardPadding: Number(e.target.value) }))
                     }
-                    className="w-full accent-sky-400"
+                    className="ui-range w-full"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs text-slate-300">Element Spacing (Gap)</label>
-                    <span className="text-xs font-mono text-sky-300">{settings.elementGap}px</span>
+                    <label className="text-xs ui-muted">Element Spacing (Gap)</label>
+                    <span className="text-xs font-mono ui-accent-text font-semibold">
+                      {settings.elementGap}px
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -887,16 +935,18 @@ export function Dashboard({ onLogout }) {
                     onChange={(e) =>
                       setSettings((prev) => ({ ...prev, elementGap: Number(e.target.value) }))
                     }
-                    className="w-full accent-sky-400"
+                    className="ui-range w-full"
                   />
                 </div>
               </div>
 
               {/* Auto Refresh */}
-              <div className="pt-2 border-t border-slate-800/80">
+              <div className="pt-2 border-t ui-divider">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-medium text-slate-300">Auto Refresh Interval</label>
-                  <span className="text-xs font-mono text-sky-300">{settings.refreshInterval}s</span>
+                  <label className="text-xs font-medium ui-label">Auto Refresh Interval</label>
+                  <span className="text-xs font-mono ui-accent-text font-semibold">
+                    {settings.refreshInterval}s
+                  </span>
                 </div>
                 <input
                   type="range"
@@ -907,9 +957,9 @@ export function Dashboard({ onLogout }) {
                   onChange={(e) =>
                     setSettings((prev) => ({ ...prev, refreshInterval: Number(e.target.value) }))
                   }
-                  className="w-full accent-sky-400"
+                  className="ui-range w-full"
                 />
-                <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <div className="flex justify-between text-[10px] ui-muted mt-0.5">
                   <span>30s</span>
                   <span>60s (Default)</span>
                   <span>300s</span>
@@ -917,25 +967,25 @@ export function Dashboard({ onLogout }) {
               </div>
 
               {/* Visible Elements */}
-              <div className="pt-2 border-t border-slate-800/80 space-y-2">
-                <p className="text-xs font-medium text-slate-300">Visible Elements</p>
+              <div className="pt-2 border-t ui-divider space-y-2">
+                <p className="text-xs font-medium ui-label">Visible Elements</p>
                 {toggleItems.map((item) => (
                   <label
                     key={item.key}
                     className="flex items-center justify-between py-0.5 cursor-pointer"
                   >
-                    <span className="text-xs text-slate-300">{item.label}</span>
+                    <span className="text-xs ui-muted">{item.label}</span>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={Boolean(settings[item.key])}
                       onClick={() => handleToggle(item.key)}
                       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        settings[item.key] ? 'bg-sky-500' : 'bg-slate-700'
+                        settings[item.key] ? 'ui-switch-on' : 'ui-switch-off'
                       }`}
                     >
                       <span
-                        className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform"
+                        className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-sm"
                         style={{
                           transform: settings[item.key] ? 'translateX(18px)' : 'translateX(3px)',
                         }}
@@ -948,7 +998,7 @@ export function Dashboard({ onLogout }) {
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="w-full rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-semibold text-xs py-2.5 px-4 flex items-center justify-center gap-2 transition-colors"
+                className="ui-btn-primary w-full font-semibold text-xs py-2.5 px-4 flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
               >
                 {savingSettings ? (
                   <>

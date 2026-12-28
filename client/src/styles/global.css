@@ -17,10 +17,607 @@
   }
 }
 
+/* ==========================================================================
+   DEFAULT: DARK GAMING
+   ========================================================================== */
 .app-shell {
   min-height: 100vh;
   background-color: #090d16;
   background-image:
     radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
     radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.06), transparent 40%);
+  color: #f1f5f9;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.app-shell .ui-header {
+  background-color: rgba(2, 6, 23, 0.72);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(12px);
+}
+
+.app-shell .ui-card {
+  background-color: rgba(2, 6, 23, 0.82);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  border-radius: 1rem;
+}
+
+.app-shell .ui-subcard {
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(30, 41, 59, 0.85);
+  border-radius: 0.75rem;
+}
+
+.app-shell .ui-input {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  color: #ffffff;
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-input:focus {
+  border-color: #0ea5e9;
+  outline: none;
+}
+
+.app-shell .ui-btn-primary {
+  background-color: #0ea5e9;
+  color: #020617;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-btn-primary:hover:not(:disabled) {
+  background-color: #38bdf8;
+}
+
+.app-shell .ui-btn-secondary {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-btn-secondary:hover:not(:disabled) {
+  background-color: #1e293b;
+}
+
+.app-shell .ui-btn-danger {
+  background-color: rgba(76, 5, 25, 0.55);
+  color: #fecdd3;
+  border: 1px solid rgba(159, 18, 57, 0.6);
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-btn-danger:hover:not(:disabled) {
+  background-color: rgba(136, 19, 55, 0.65);
+}
+
+.app-shell .ui-chip {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  color: #94a3b8;
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-chip:hover {
+  color: #e2e8f0;
+}
+
+.app-shell .ui-chip-active {
+  background-color: rgba(14, 165, 233, 0.18);
+  border: 1px solid #0ea5e9;
+  color: #7dd3fc;
+  border-radius: 0.5rem;
+}
+
+.app-shell .ui-style-switcher {
+  background-color: #0f172a;
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  color: #e2e8f0;
+}
+
+.app-shell .ui-style-select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.app-shell .ui-accent-icon {
+  color: #38bdf8;
+}
+
+.app-shell .ui-accent-text {
+  color: #7dd3fc;
+}
+
+.app-shell .ui-title {
+  color: #ffffff;
+}
+
+.app-shell .ui-label {
+  color: #cbd5e1;
+}
+
+.app-shell .ui-muted {
+  color: #94a3b8;
+}
+
+.app-shell .ui-divider {
+  border-color: rgba(30, 41, 59, 0.85);
+}
+
+.app-shell .ui-switch-on {
+  background-color: #0ea5e9;
+}
+
+.app-shell .ui-switch-off {
+  background-color: #334155;
+}
+
+.app-shell .ui-range {
+  accent-color: #38bdf8;
+}
+
+/* ==========================================================================
+   STYLE 1: NEUBRUTALISM (uistyleguide.com/style/neubrutalism)
+   ========================================================================== */
+.app-shell[data-ui-style='neubrutalism'] {
+  background-color: #fef9c3;
+  background-image: radial-gradient(#00000022 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-header {
+  background-color: #facc15;
+  border-bottom: 3px solid #000000;
+  backdrop-filter: none;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-card {
+  background-color: #ffffff;
+  border: 3px solid #000000;
+  border-radius: 6px;
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-subcard {
+  background-color: #fef08a;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-input {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+  border-radius: 4px;
+  font-weight: 600;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-input::placeholder {
+  color: #52525b;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-input:focus {
+  background-color: #fefce8;
+  border-color: #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-primary {
+  background-color: #a3e635;
+  color: #000000;
+  border: 2.5px solid #000000;
+  border-radius: 4px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0px #000000;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-primary:hover:not(:disabled) {
+  background-color: #bef264;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-secondary {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-secondary:hover:not(:disabled) {
+  background-color: #22d3ee;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-danger {
+  background-color: #ff6b9d;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-btn-danger:hover:not(:disabled) {
+  background-color: #fb7185;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-chip {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-chip:hover {
+  background-color: #fef08a;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-chip-active {
+  background-color: #22d3ee;
+  border: 2px solid #000000;
+  color: #000000;
+  border-radius: 4px;
+  font-weight: 800;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-style-switcher {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  color: #000000;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-style-select option {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-accent-icon,
+.app-shell[data-ui-style='neubrutalism'] .ui-accent-text,
+.app-shell[data-ui-style='neubrutalism'] .ui-title {
+  color: #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-label {
+  color: #18181b;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-muted {
+  color: #3f3f46;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-divider {
+  border-color: #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-switch-on {
+  background-color: #a3e635;
+  border: 2px solid #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-switch-off {
+  background-color: #e4e4e7;
+  border: 2px solid #000000;
+}
+
+.app-shell[data-ui-style='neubrutalism'] .ui-range {
+  accent-color: #000000;
+}
+
+/* ==========================================================================
+   STYLE 2: DARK MODE OLED (uistyleguide.com/style/dark-mode-oled)
+   ========================================================================== */
+.app-shell[data-ui-style='oled'] {
+  background-color: #000000;
+  background-image: none;
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='oled'] .ui-header {
+  background-color: #000000;
+  border-bottom: 1px solid #18181b;
+  backdrop-filter: none;
+}
+
+.app-shell[data-ui-style='oled'] .ui-card {
+  background-color: #050507;
+  border: 1px solid #1f1f24;
+  border-radius: 0.875rem;
+  box-shadow: none;
+}
+
+.app-shell[data-ui-style='oled'] .ui-subcard {
+  background-color: #000000;
+  border: 1px solid #18181b;
+  border-radius: 0.75rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-input {
+  background-color: #000000;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  border-radius: 0.5rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-input:focus {
+  border-color: #00f5d4;
+  box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.35);
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-primary {
+  background-color: #00f5d4;
+  color: #000000;
+  border: 1px solid #00f5d4;
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-primary:hover:not(:disabled) {
+  background-color: #2dd4bf;
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-secondary {
+  background-color: #0a0a0c;
+  color: #ffffff;
+  border: 1px solid #27272a;
+  border-radius: 0.5rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-secondary:hover:not(:disabled) {
+  border-color: #00f5d4;
+  color: #00f5d4;
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-danger {
+  background-color: #0a0a0c;
+  color: #ff4d6d;
+  border: 1px solid #4c0519;
+  border-radius: 0.5rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-btn-danger:hover:not(:disabled) {
+  background-color: #22060d;
+  border-color: #ff4d6d;
+}
+
+.app-shell[data-ui-style='oled'] .ui-chip {
+  background-color: #000000;
+  border: 1px solid #27272a;
+  color: #a1a1aa;
+  border-radius: 0.5rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-chip:hover {
+  color: #ffffff;
+  border-color: #3f3f46;
+}
+
+.app-shell[data-ui-style='oled'] .ui-chip-active {
+  background-color: rgba(0, 245, 212, 0.12);
+  border: 1px solid #00f5d4;
+  color: #00f5d4;
+  border-radius: 0.5rem;
+}
+
+.app-shell[data-ui-style='oled'] .ui-style-switcher {
+  background-color: #050507;
+  border: 1px solid #27272a;
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='oled'] .ui-style-select option {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='oled'] .ui-accent-icon,
+.app-shell[data-ui-style='oled'] .ui-accent-text {
+  color: #00f5d4;
+}
+
+.app-shell[data-ui-style='oled'] .ui-title {
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='oled'] .ui-label {
+  color: #e4e4e7;
+}
+
+.app-shell[data-ui-style='oled'] .ui-muted {
+  color: #71717a;
+}
+
+.app-shell[data-ui-style='oled'] .ui-divider {
+  border-color: #18181b;
+}
+
+.app-shell[data-ui-style='oled'] .ui-switch-on {
+  background-color: #00f5d4;
+}
+
+.app-shell[data-ui-style='oled'] .ui-switch-off {
+  background-color: #27272a;
+}
+
+.app-shell[data-ui-style='oled'] .ui-range {
+  accent-color: #00f5d4;
+}
+
+/* ==========================================================================
+   STYLE 3: SWISS MODERNISM 2.0 (uistyleguide.com/style/swiss-modernism-2)
+   ========================================================================== */
+.app-shell[data-ui-style='swiss'] {
+  background-color: #f4f4f0;
+  background-image: none;
+  color: #111111;
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-header {
+  background-color: #ffffff;
+  border-bottom: 2px solid #111111;
+  backdrop-filter: none;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-card {
+  background-color: #ffffff;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-subcard {
+  background-color: #f4f4f0;
+  border: 1px solid #111111;
+  border-radius: 0px;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-input {
+  background-color: #ffffff;
+  border: 1.5px solid #111111;
+  color: #111111;
+  border-radius: 0px;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-input::placeholder {
+  color: #737373;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-input:focus {
+  border-color: #e11d24;
+  outline: none;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-primary {
+  background-color: #e11d24;
+  color: #ffffff;
+  border: 1.5px solid #e11d24;
+  border-radius: 0px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-primary:hover:not(:disabled) {
+  background-color: #111111;
+  border-color: #111111;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-secondary {
+  background-color: #ffffff;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-secondary:hover:not(:disabled) {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-danger {
+  background-color: #ffffff;
+  color: #e11d24;
+  border: 1.5px solid #e11d24;
+  border-radius: 0px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-btn-danger:hover:not(:disabled) {
+  background-color: #e11d24;
+  color: #ffffff;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-chip {
+  background-color: #ffffff;
+  border: 1px solid #111111;
+  color: #111111;
+  border-radius: 0px;
+  font-weight: 600;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-chip:hover {
+  background-color: #f4f4f0;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-chip-active {
+  background-color: #111111;
+  border: 1px solid #111111;
+  color: #ffffff;
+  border-radius: 0px;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-style-switcher {
+  background-color: #ffffff;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  color: #111111;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-style-select option {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-accent-icon,
+.app-shell[data-ui-style='swiss'] .ui-accent-text {
+  color: #e11d24;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-title {
+  color: #111111;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-label {
+  color: #111111;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-muted {
+  color: #525252;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-divider {
+  border-color: #d4d4d4;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-switch-on {
+  background-color: #e11d24;
+  border-radius: 0px;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-switch-off {
+  background-color: #d4d4d4;
+  border-radius: 0px;
+}
+
+.app-shell[data-ui-style='swiss'] .ui-range {
+  accent-color: #e11d24;
 }
